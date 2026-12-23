@@ -10,6 +10,21 @@ jobs:
     steps:
       - uses: jlumbroso/free-disk-space@v1.3.1
       - uses: actions/checkout@v4
+      - name: Find overlay
+        run: |
+          if [ ! -d overlay/Assets ]; then
+            for z in *.zip; do
+              if [ -f "$z" ]; then unzip -qo "$z" -d unzipped; fi
+            done
+            SRC=$(find . -type d -path '*/overlay/Assets' | head -n 1)
+            if [ -z "$SRC" ]; then
+              echo "overlay/Assets not found. Files in repo:"
+              find . -not -path './.git/*'
+              exit 1
+            fi
+            mkdir -p overlay
+            cp -r "$SRC" overlay/
+          fi
       - name: Get ArcCreate 1.2.68
         uses: actions/checkout@v4
         with:
